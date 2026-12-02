@@ -78,7 +78,8 @@ export function CaptureScreen({ expoId, category, entryId }: { expoId?: string; 
         const incoming = { ...f, interest: cur.category === 'VENDOR' ? f.interest : '' };
         return { ...cur, fields: fillEmpty(cur.fields, incoming), read: 'done' };
       });
-      toast(side === 'back' ? 'Back read. Empty fields filled.' : 'Card read. Please check the details.', 'ok', 2500);
+      if (getState().boot?.practice === 'sample') toast('Practice mode: sample details filled in (not from your photo).', 'info', 4000);
+      else toast(side === 'back' ? 'Back read. Empty fields filled.' : 'Card read. Please check the details.', 'ok', 2500);
     } catch (err) {
       const ae = err as ApiError;
       if (ae.isNetwork) {

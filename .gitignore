@@ -3,3 +3,4 @@ frontend/dist/
 backend/.clasp.json
 .DS_Store
 .claude/settings.local.json
+backend/dev/gemini-key.txt

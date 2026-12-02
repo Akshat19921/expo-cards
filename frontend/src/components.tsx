@@ -103,6 +103,19 @@ export function UpdateBanner() {
   return <button class="update-banner" onClick={applyUpdate}>New version ready. Tap to refresh.</button>;
 }
 
+export function PracticeNote() {
+  const s = useStore();
+  const p = s.boot && s.boot.practice;
+  if (!p) return null;
+  return (
+    <div class="practice-note">
+      {p === 'sample'
+        ? <><b>Practice mode.</b> Not connected to Google. Card details are made-up samples, not read from your photo.</>
+        : <><b>Practice mode.</b> Cards are read for real, but nothing is saved to Google.</>}
+    </div>
+  );
+}
+
 export function OfflineNote() {
   const s = useStore();
   if (s.online) return null;

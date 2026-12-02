@@ -3,7 +3,7 @@ import { apiUrl } from './lib/api';
 import { askPersist } from './lib/db';
 import { refreshBoot, reloadEntries, selectedExpoId, useStore } from './lib/store';
 import { recoverInterrupted, startAutoSync, syncNow } from './lib/sync';
-import { go, OfflineNote, Toast, UpdateBanner, useRoute } from './components';
+import { go, OfflineNote, PracticeNote, Toast, UpdateBanner, useRoute } from './components';
 import { ConnectScreen, LoginScreen } from './screens/Login';
 import { HomeScreen } from './screens/Home';
 import { ExhibitionScreen } from './screens/Exhibition';
@@ -67,6 +67,7 @@ function Shell({ children }: { children: any }) {
     <div class="app">
       <UpdateBanner />
       <OfflineNote />
+      <PracticeNote />
       {children}
       <Toast />
     </div>
