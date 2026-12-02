@@ -1,0 +1,11 @@
+{
+  "name": "expo-cards-backend",
+  "private": true,
+  "description": "Google Apps Script backend for Expo Cards. Tests run the shared logic in Node.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "mock": "node dev/mock-server.js",
+    "bundle": "node dev/bundle.js",
+    "push": "npm run bundle && clasp push"
+  }
+}
