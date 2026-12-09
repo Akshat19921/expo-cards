@@ -30,7 +30,7 @@ export function AdminScreen() {
 
   const saveKey = async () => {
     const k = gkey.replace(/\s+/g, '');
-    if (!/^[A-Za-z0-9_-]{20,200}$/.test(k)) { toast('That does not look like a Gemini key. It usually starts with AIza.', 'err'); return; }
+    if (!/^[A-Za-z0-9_.-]{20,300}$/.test(k)) { toast('That does not look like a Gemini key. It starts with AQ. or AIza.', 'err'); return; }
     setBusy(true);
     try {
       await call('saveGeminiKey', { key: k });
@@ -83,7 +83,7 @@ export function AdminScreen() {
               <h3>Card reading (Gemini key)</h3>
               <p class="muted small">{s.boot?.geminiSet ? 'A key is saved. Paste a new one only to replace it.' : 'No key yet, so cards are not read automatically. Get one at aistudio.google.com → Get API key.'}</p>
               <div class="row gap">
-                <input class="input" type="password" autoComplete="off" spellcheck={false} placeholder="Starts with AIza…" value={gkey} onInput={(e) => setGkey((e.target as HTMLInputElement).value)} />
+                <input class="input" type="password" autoComplete="off" spellcheck={false} placeholder="Starts with AQ. or AIza…" value={gkey} onInput={(e) => setGkey((e.target as HTMLInputElement).value)} />
                 <button class="btn primary" disabled={busy || !gkey.trim()} onClick={saveKey}>Save</button>
               </div>
             </section>

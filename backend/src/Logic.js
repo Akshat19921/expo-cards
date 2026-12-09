@@ -590,7 +590,7 @@ var EC = (function () {
 
     function cleanKey(k) {
       var key = str(k).replace(/\s+/g, '');
-      if (!/^[A-Za-z0-9_\-]{20,200}$/.test(key)) throw err('bad_request', 'That does not look like a Gemini API key. It usually starts with AIza.');
+      if (!/^[A-Za-z0-9_.\-]{20,300}$/.test(key)) throw err('bad_request', 'That does not look like a Gemini API key. It starts with AQ. or AIza.');
       return key;
     }
 

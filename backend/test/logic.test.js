@@ -411,6 +411,8 @@ test('admin can replace the Gemini key; staff cannot', () => {
   assert.equal(f.api.handle({ action: 'bootstrap', token: admin }).geminiSet, false);
   assert.equal(f.api.handle({ action: 'saveGeminiKey', token: admin, key: 'AIzaSyAnother_key_0987654321xyz' }).ok, true);
   assert.equal(f.deps.props.get('GEMINI_API_KEY'), 'AIzaSyAnother_key_0987654321xyz');
+  // New-style AI Studio keys start with "AQ." and contain a dot.
+  assert.equal(f.api.handle({ action: 'saveGeminiKey', token: admin, key: 'AQ.Ab8RN6_test-key_0123456789abcdefABCDEF' }).ok, true);
   const staff = login(f.api, 'Ravi', '4321');
   assert.equal(f.api.handle({ action: 'saveGeminiKey', token: staff, key: 'AIzaSyAnother_key_0987654321xyz' }).error, 'forbidden');
   assert.equal(f.api.handle({ action: 'bootstrap', token: staff }).geminiSet, undefined);

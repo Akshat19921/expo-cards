@@ -77,7 +77,7 @@ function FirstRunScreen({ adminName }: { adminName: string }) {
     if (!/^\d{4,6}$/.test(pin)) { setError('Choose a PIN of 4 to 6 digits.'); return; }
     if (pin !== pin2) { setError('The two PINs do not match.'); setPin2(''); return; }
     const k = key.replace(/\s+/g, '');
-    if (k && !/^[A-Za-z0-9_-]{20,200}$/.test(k)) { setError('That does not look like a Gemini key. It usually starts with AIza.'); return; }
+    if (k && !/^[A-Za-z0-9_.-]{20,300}$/.test(k)) { setError('That does not look like a Gemini key. It starts with AQ. or AIza.'); return; }
     setBusy(true); setError('');
     try {
       const r = await call<Session>('claimAdmin', { pin, geminiKey: k }, 30000);
@@ -103,7 +103,7 @@ function FirstRunScreen({ adminName }: { adminName: string }) {
           maxLength={6} value={pin2} onInput={(e) => setPin2((e.target as HTMLInputElement).value.replace(/\D/g, ''))} placeholder="Same PIN" />
         <label class="lbl" for="gk">Gemini API key (reads the cards)</label>
         <input id="gk" class="input" type="password" autoComplete="off" spellcheck={false}
-          value={key} onInput={(e) => setKey((e.target as HTMLInputElement).value)} placeholder="Starts with AIza…" />
+          value={key} onInput={(e) => setKey((e.target as HTMLInputElement).value)} placeholder="Starts with AQ. or AIza…" />
         <p class="muted small">Get it at aistudio.google.com → Get API key → copy. You can also add it later in Settings.</p>
         {error && <div class="err">{error}</div>}
         <button class="btn primary big" disabled={busy}>{busy ? 'Saving…' : 'Save and sign in'}</button>
