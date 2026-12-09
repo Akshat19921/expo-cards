@@ -1,9 +1,9 @@
 /**
  * Expo Cards - settings you may want to change in code.
  * Secrets do NOT go here. They live in Project Settings > Script Properties:
- *   GEMINI_API_KEY  - from aistudio.google.com
  *   ADMIN_NAME      - your name as it should appear in the app (e.g. "Akshat")
- *   ADMIN_PIN       - your 4-6 digit PIN
+ *   ADMIN_PIN       - your 4-6 digit PIN (set from the app's first-run screen)
+ *   GEMINI_API_KEY  - from aistudio.google.com (pasted on the first-run screen or in app Settings)
  *   HMAC_SECRET     - optional; setup() creates a random one if missing
  * setup() adds SPREADSHEET_ID and ROOT_FOLDER_ID itself.
  */

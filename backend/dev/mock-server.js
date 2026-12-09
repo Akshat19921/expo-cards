@@ -35,6 +35,8 @@ const SAMPLES = [
 let n = 0;
 let nextRead = null; // result of a real Gemini call made just before the (synchronous) API handler runs
 const fakes = createFakes({
+  // FIRST_RUN=1 starts with no admin PIN, to try the app's first-run screen.
+  props: process.env.FIRST_RUN ? { ADMIN_PIN: '' } : {},
   readCard: () => {
     if (process.env.MOCK_READ === 'fail') throw EC.err('quota', 'Card reading limit reached for now. Fields are editable; try again in a minute.');
     if (nextRead) { const r = nextRead; nextRead = null; if (r.error) throw r.error; return r.data; }
@@ -91,4 +93,4 @@ http.createServer((req, res) => {
       res.end(JSON.stringify(out));
     }, delay);
   });
-}).listen(8787, () => console.log('Mock Apps Script API on http://localhost:8787/exec  (Akshat/1234, Ravi/4321). Card reading: ' + (GEMINI_KEY ? 'REAL Gemini (' + MODEL + ')' : 'SAMPLE data')));
+}).listen(Number(process.env.PORT) || 8787, () => console.log('Mock Apps Script API on http://localhost:' + (Number(process.env.PORT) || 8787) + '/exec  (Akshat/1234, Ravi/4321). Card reading: ' + (GEMINI_KEY ? 'REAL Gemini (' + MODEL + ')' : 'SAMPLE data')));

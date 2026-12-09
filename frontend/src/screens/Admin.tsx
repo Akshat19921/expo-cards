@@ -10,6 +10,7 @@ export function AdminScreen() {
   const [tpl, setTpl] = useState<Record<string, string>>(() => ({ ...(s.boot?.templates || {}) }));
   const [tags, setTags] = useState((s.boot?.settings.tags || []).join(', '));
   const [busy, setBusy] = useState(false);
+  const [gkey, setGkey] = useState('');
 
   const saveAll = async () => {
     setBusy(true);
@@ -24,6 +25,18 @@ export function AdminScreen() {
     try {
       const r = await call<{ created: number; failed: number }>('retryContacts', {}, 300000);
       toast(`Contacts created: ${r.created}. Still failing: ${r.failed}.`, r.failed ? 'err' : 'ok', 6000);
+    } catch (e: any) { toast(e.message, 'err'); } finally { setBusy(false); }
+  };
+
+  const saveKey = async () => {
+    const k = gkey.replace(/\s+/g, '');
+    if (!/^[A-Za-z0-9_-]{20,200}$/.test(k)) { toast('That does not look like a Gemini key. It usually starts with AIza.', 'err'); return; }
+    setBusy(true);
+    try {
+      await call('saveGeminiKey', { key: k });
+      setGkey('');
+      await refreshBoot();
+      toast('Card-reading key saved.');
     } catch (e: any) { toast(e.message, 'err'); } finally { setBusy(false); }
   };
 
@@ -65,6 +78,14 @@ export function AdminScreen() {
                 <input class="input" value={tags} onInput={(e) => setTags((e.target as HTMLInputElement).value)} />
               </label>
               <button class="btn primary" disabled={busy} onClick={saveAll}>Save messages and tags</button>
+            </section>
+            <section class="card">
+              <h3>Card reading (Gemini key)</h3>
+              <p class="muted small">{s.boot?.geminiSet ? 'A key is saved. Paste a new one only to replace it.' : 'No key yet, so cards are not read automatically. Get one at aistudio.google.com → Get API key.'}</p>
+              <div class="row gap">
+                <input class="input" type="password" autoComplete="off" spellcheck={false} placeholder="Starts with AIza…" value={gkey} onInput={(e) => setGkey((e.target as HTMLInputElement).value)} />
+                <button class="btn primary" disabled={busy || !gkey.trim()} onClick={saveKey}>Save</button>
+              </div>
             </section>
             <section class="card">
               <h3>Google Contacts</h3>

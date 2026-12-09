@@ -4,9 +4,9 @@
 /**
  * Expo Cards - settings you may want to change in code.
  * Secrets do NOT go here. They live in Project Settings > Script Properties:
- *   GEMINI_API_KEY  - from aistudio.google.com
  *   ADMIN_NAME      - your name as it should appear in the app (e.g. "Akshat")
- *   ADMIN_PIN       - your 4-6 digit PIN
+ *   ADMIN_PIN       - your 4-6 digit PIN (set from the app's first-run screen)
+ *   GEMINI_API_KEY  - from aistudio.google.com (pasted on the first-run screen or in app Settings)
  *   HMAC_SECRET     - optional; setup() creates a random one if missing
  * setup() adds SPREADSHEET_ID and ROOT_FOLDER_ID itself.
  */
@@ -506,7 +506,7 @@ var EC = (function () {
    *   contacts: { create(person) -> resourceName, addToLabels(resourceName, names[]), appendNote(resourceName, text) }
    *   readCard(images[]) -> raw fields (throws err with code on failure)
    *   hmac(str) -> string, b64e(str) -> string, b64d(str) -> string
-   *   props: { get(key) }    cache: { get(k), put(k, v, sec), remove(k) }
+   *   props: { get(key), set(key, value) }    cache: { get(k), put(k, v, sec), remove(k) }
    *   withLock(fn)    now() -> Date    uuid() -> string
    * }
    */
@@ -606,6 +606,41 @@ var EC = (function () {
       d.cache.remove(failKey);
       var role = roleOf(m);
       return { token: makeToken(str(m['Name']), role), name: str(m['Name']), role: role };
+    }
+
+    // ---- first run: the admin chooses a PIN (and pastes the Gemini key) in the app,
+    // so nobody has to type secrets into the Apps Script settings page.
+
+    function adminPinSet() { return /^\d{4,6}$/.test(str(d.props.get('ADMIN_PIN'))); }
+
+    function cleanKey(k) {
+      var key = str(k).replace(/\s+/g, '');
+      if (!/^[A-Za-z0-9_\-]{20,200}$/.test(key)) throw err('bad_request', 'That does not look like a Gemini API key. It usually starts with AIza.');
+      return key;
+    }
+
+    function claimAdmin(req) {
+      var pin = str(req.pin);
+      if (!/^\d{4,6}$/.test(pin)) throw err('bad_request', 'Choose a PIN of 4 to 6 digits.');
+      var key = str(req.geminiKey) ? cleanKey(req.geminiKey) : '';
+      var adminName = str(d.props.get('ADMIN_NAME'));
+      if (!adminName) throw err('not_setup', 'The server is not set up yet. Add ADMIN_NAME and run setup.');
+      return d.withLock(function () {
+        // Only possible once: after a PIN exists, the admin signs in normally.
+        if (adminPinSet()) throw err('already_set', 'The admin PIN is already set. Sign in with it.');
+        var m = findMember(adminName);
+        if (!m) throw err('not_setup', 'The server is not set up yet. Run setup.');
+        d.props.set('ADMIN_PIN', pin);
+        if (key) d.props.set('GEMINI_API_KEY', key);
+        if (d.log) d.log('Admin PIN set from the app' + (key ? ' (with Gemini key)' : ''));
+        return { token: makeToken(str(m['Name']), 'Admin'), name: str(m['Name']), role: 'Admin' };
+      });
+    }
+
+    function saveGeminiKey(req, user) {
+      requireAdmin(user);
+      d.props.set('GEMINI_API_KEY', cleanKey(req.key));
+      return { geminiSet: true };
     }
 
     function requireAdmin(user) {
@@ -1004,6 +1039,7 @@ var EC = (function () {
         categories: CATEGORIES.map(function (c) { return { key: c.key, label: c.label, who: c.who, extra: c.extra }; }),
         templates: templates(),
         exhibitions: expos,
+        geminiSet: user.role === 'Admin' ? !!str(d.props.get('GEMINI_API_KEY')) : undefined,
         serverTime: d.now().toISOString()
       };
     }
@@ -1086,8 +1122,13 @@ var EC = (function () {
     function route(req) {
       var a = str(req.action);
       if (a === 'ping') return { pong: true, time: d.now().toISOString() };
-      if (a === 'teamList') return { names: team().map(function (m) { return str(m['Name']); }) };
+      if (a === 'teamList') {
+        var out = { names: team().map(function (m) { return str(m['Name']); }) };
+        if (!adminPinSet()) { out.firstRun = true; out.adminName = str(d.props.get('ADMIN_NAME')); }
+        return out;
+      }
       if (a === 'login') return login(req);
+      if (a === 'claimAdmin') return claimAdmin(req);
 
       var user = verifyToken(req.token);
       switch (a) {
@@ -1100,6 +1141,7 @@ var EC = (function () {
         case 'summary': return summary(req);
         case 'saveTemplates': return saveTemplates(req, user);
         case 'retryContacts': requireAdmin(user); return retryContacts(req.limit);
+        case 'saveGeminiKey': return saveGeminiKey(req, user);
         default: throw err('bad_request', 'Unknown action: ' + a);
       }
     }
@@ -1320,7 +1362,7 @@ function realDeps_() {
       while (s.length % 4) s += '=';
       return Utilities.newBlob(Utilities.base64DecodeWebSafe(s)).getDataAsString('UTF-8');
     },
-    props: { get: function (k) { return props_().getProperty(k); } },
+    props: { get: function (k) { return props_().getProperty(k); }, set: function (k, v) { props_().setProperty(k, v); } },
     cache: (function () {
       var c = CacheService.getScriptCache();
       return { get: function (k) { return c.get(k); }, put: function (k, v, s) { c.put(k, v, s); }, remove: function (k) { c.remove(k); } };
@@ -1401,10 +1443,10 @@ function api_() {
 function setup() {
   var props = PropertiesService.getScriptProperties();
   var adminName = (props.getProperty('ADMIN_NAME') || '').trim();
-  var adminPin = (props.getProperty('ADMIN_PIN') || '').trim();
-  if (!adminName || !/^\d{4,6}$/.test(adminPin)) {
-    throw new Error('Add Script Properties ADMIN_NAME and ADMIN_PIN (4 to 6 digits) first. See SETUP.md step 3.');
+  if (!adminName) {
+    throw new Error('Add the Script Property ADMIN_NAME (your name) first. See SETUP.md step 3.');
   }
+  // ADMIN_PIN and GEMINI_API_KEY are optional here: the admin sets them on the app's first-run screen.
   if (!props.getProperty('HMAC_SECRET')) {
     props.setProperty('HMAC_SECRET', Utilities.getUuid() + Utilities.getUuid());
   }

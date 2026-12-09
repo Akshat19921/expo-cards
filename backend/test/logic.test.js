@@ -380,3 +380,38 @@ test('follow-up digest picks due and overdue, skips Done', () => {
   assert.doesNotMatch(d.html, /Done one|Future/);
   assert.equal(EC.toYmd(new Date('2026-11-30T18:30:00Z')), '2026-12-01');
 });
+
+// ---------------------------------------------------------------- first run
+
+test('first run: admin chooses PIN and key in the app, only once', () => {
+  const f = createFakes({ props: { ADMIN_PIN: '', GEMINI_API_KEY: '' } });
+  const api = f.api;
+  const tl = api.handle({ action: 'teamList' });
+  assert.equal(tl.firstRun, true);
+  assert.equal(tl.adminName, 'Akshat');
+  // Admin cannot sign in before a PIN exists.
+  assert.equal(api.handle({ action: 'login', name: 'Akshat', pin: '' }).ok, false);
+  assert.equal(api.handle({ action: 'claimAdmin', pin: '12' }).error, 'bad_request');
+  assert.equal(api.handle({ action: 'claimAdmin', pin: '482916', geminiKey: 'nope' }).error, 'bad_request');
+  const r = api.handle({ action: 'claimAdmin', pin: '482916', geminiKey: ' AIzaSyTestKey_1234567890abcdef ' });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(r.role, 'Admin');
+  assert.equal(f.deps.props.get('ADMIN_PIN'), '482916');
+  assert.equal(f.deps.props.get('GEMINI_API_KEY'), 'AIzaSyTestKey_1234567890abcdef');
+  // Second claim is refused; normal login works; teamList no longer flags first run.
+  assert.equal(api.handle({ action: 'claimAdmin', pin: '111111' }).error, 'already_set');
+  assert.equal(api.handle({ action: 'teamList' }).firstRun, undefined);
+  const token = login(api, 'Akshat', '482916');
+  assert.equal(api.handle({ action: 'bootstrap', token }).geminiSet, true);
+});
+
+test('admin can replace the Gemini key; staff cannot', () => {
+  const f = createFakes({ props: { GEMINI_API_KEY: '' } });
+  const admin = login(f.api);
+  assert.equal(f.api.handle({ action: 'bootstrap', token: admin }).geminiSet, false);
+  assert.equal(f.api.handle({ action: 'saveGeminiKey', token: admin, key: 'AIzaSyAnother_key_0987654321xyz' }).ok, true);
+  assert.equal(f.deps.props.get('GEMINI_API_KEY'), 'AIzaSyAnother_key_0987654321xyz');
+  const staff = login(f.api, 'Ravi', '4321');
+  assert.equal(f.api.handle({ action: 'saveGeminiKey', token: staff, key: 'AIzaSyAnother_key_0987654321xyz' }).error, 'forbidden');
+  assert.equal(f.api.handle({ action: 'bootstrap', token: staff }).geminiSet, undefined);
+});

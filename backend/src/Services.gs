@@ -175,7 +175,7 @@ function realDeps_() {
       while (s.length % 4) s += '=';
       return Utilities.newBlob(Utilities.base64DecodeWebSafe(s)).getDataAsString('UTF-8');
     },
-    props: { get: function (k) { return props_().getProperty(k); } },
+    props: { get: function (k) { return props_().getProperty(k); }, set: function (k, v) { props_().setProperty(k, v); } },
     cache: (function () {
       var c = CacheService.getScriptCache();
       return { get: function (k) { return c.get(k); }, put: function (k, v, s) { c.put(k, v, s); }, remove: function (k) { c.remove(k); } };

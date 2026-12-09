@@ -16,6 +16,7 @@ export type Boot = {
   templates: Record<string, string>;
   exhibitions: Exhibition[];
   practice?: 'sample' | 'gemini';
+  geminiSet?: boolean;
 };
 
 /** Entry without the heavy image data, for lists. */

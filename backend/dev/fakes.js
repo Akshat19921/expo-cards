@@ -75,7 +75,7 @@ function createFakes(opts = {}) {
     hmac: (s) => crypto.createHmac('sha256', props.HMAC_SECRET).update(s).digest('base64url'),
     b64e: (s) => Buffer.from(s, 'utf8').toString('base64url'),
     b64d: (s) => Buffer.from(s, 'base64url').toString('utf8'),
-    props: { get: (k) => props[k] || null },
+    props: { get: (k) => props[k] || null, set: (k, v) => { props[k] = v; } },
     cache: {
       get: (k) => (cache.has(k) ? cache.get(k) : null),
       put: (k, v) => cache.set(k, v),

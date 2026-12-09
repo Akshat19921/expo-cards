@@ -10,10 +10,10 @@
 function setup() {
   var props = PropertiesService.getScriptProperties();
   var adminName = (props.getProperty('ADMIN_NAME') || '').trim();
-  var adminPin = (props.getProperty('ADMIN_PIN') || '').trim();
-  if (!adminName || !/^\d{4,6}$/.test(adminPin)) {
-    throw new Error('Add Script Properties ADMIN_NAME and ADMIN_PIN (4 to 6 digits) first. See SETUP.md step 3.');
+  if (!adminName) {
+    throw new Error('Add the Script Property ADMIN_NAME (your name) first. See SETUP.md step 3.');
   }
+  // ADMIN_PIN and GEMINI_API_KEY are optional here: the admin sets them on the app's first-run screen.
   if (!props.getProperty('HMAC_SECRET')) {
     props.setProperty('HMAC_SECRET', Utilities.getUuid() + Utilities.getUuid());
   }
