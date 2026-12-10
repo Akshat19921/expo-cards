@@ -15,7 +15,7 @@ You will need:
 1. Open **https://aistudio.google.com** and sign in with your main Google account.
 2. Click **Get API key** (left menu), then **Create API key**.
 3. If it asks for a project, choose **Create API key in new project**.
-4. Copy the key (it starts with `AIza…`). Keep it in a note for step 3. Do not share it.
+4. Click the key, then **Copy key**. New keys start with `AQ.`, older ones with `AIza…`. Both work. Keep it in a note for step 7 and do not share it.
 
 > Cost: the free tier covers a normal exhibition (a few hundred cards a day). On the free tier Google may use what is sent to improve its products. If you would rather it did not, open **Billing** in AI Studio and add a card. Reading one card then costs a tiny fraction of a rupee.
 
@@ -38,17 +38,15 @@ You will need:
 ## 3. Add your secret settings (Script Properties)
 
 1. Click the **gear icon (Project Settings)** again and scroll to **Script Properties**.
-2. Click **Add script property** and add these three, one per row:
+2. Click **Add script property** and add one row:
 
    | Property | Value |
    |---|---|
-   | `GEMINI_API_KEY` | the key from step 1 |
    | `ADMIN_NAME` | your name as it should show in the app, e.g. `Akshat` |
-   | `ADMIN_PIN` | your PIN, 4 to 6 digits, e.g. `482916` |
 
 3. Click **Save script properties**.
 
-You do not need to add `HMAC_SECRET`. Step 4 creates a random one for you. These values stay inside Google and are never in the app or on GitHub.
+That is the only one you type here. Your admin PIN and Gemini key are entered on the app's one-time welcome screen (step 7) and saved here automatically. `HMAC_SECRET`, `SPREADSHEET_ID` and `ROOT_FOLDER_ID` are created by step 4. None of these values are ever in the app or on GitHub.
 
 ## 4. Run setup (creates the Drive folder and the Sheet)
 
@@ -81,19 +79,20 @@ Running `setup` again later is safe. It only adds what is missing.
 
 The app reads the server address from `frontend/public/config.js`.
 
-- **Easiest:** send the Web app URL to Claude and it will put it in and publish.
+- **Easiest:** send the Web app URL to Claude and it will put it in and publish. (Already done for the current server.)
 - **Or yourself on GitHub:** open the repository → `frontend` → `public` → `config.js` → click the **pencil (Edit)** icon → paste the URL between the quotes on the `apiUrl: ""` line → **Commit changes**. GitHub rebuilds the app in about 2 minutes.
 
 ## 7. Publish the app (GitHub Pages, free)
 
 This is a one-time switch. (Claude can create the repository for you.)
 
-1. On GitHub, open the repository → **Settings** → **Pages** (left menu).
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. Open the **Actions** tab. When **Deploy app to GitHub Pages** shows a green tick, the app is live at
-   `https://<your-github-name>.github.io/<repository-name>/` (for example `https://yourname.github.io/expo-cards/`).
-4. Open that link on your laptop. You should see the **Expo Cards** sign-in screen with your name. Sign in with your PIN.
-5. Create your first exhibition: tap **New**, fill in the name, city, venue and dates, and tap **Create exhibition**. A folder for it appears inside **Exhibition Cards** in Drive.
+The app is published from the `gh-pages` branch of the repository (Claude builds and pushes it). It is live at
+`https://akshat19921.github.io/expo-cards/`. If you ever need to re-check: repository → **Settings** → **Pages** → Source **Deploy from a branch**, branch **gh-pages**, folder **/ (root)**.
+
+1. Open that link. The first time, you see **Welcome, Akshat** (one-time setup).
+2. Type the PIN you want twice (4 to 6 digits), paste your Gemini key from step 1, and click **Save and sign in**. This works only once: after that the screen is the normal sign-in. To change the key later, use **Settings → Card reading (Gemini key)**.
+3. You should see **Active exhibitions** and **Hi Akshat**.
+4. Create your first exhibition: tap **New**, fill in the name, city, venue and dates, and tap **Create exhibition**. A folder for it appears inside **Exhibition Cards** in Drive.
 
 ## 8. Install on phones
 
@@ -120,7 +119,7 @@ Tip for iPhone: open the app at least once every few days. iOS may clear the dat
 
    - PIN: 4 to 6 digits, different for each person.
    - Role: **Staff** (can scan and save) or **Admin** (can also add, edit and close exhibitions and edit messages).
-   - Your own row has an empty PIN on purpose. Your PIN is the `ADMIN_PIN` from step 3.
+   - Your own row has an empty PIN on purpose. Your PIN is the one you chose on the welcome screen (step 7). Forgot it? Delete `ADMIN_PIN` in Script Properties and the welcome screen comes back.
 3. To remove someone, change **Active** to **No**. They are signed out on their next action.
 
 Staff open the same app link, pick their name, and type their PIN. Every card records who captured it.
@@ -175,7 +174,7 @@ App updates (the `frontend` folder) publish themselves when pushed to GitHub. Ph
 |---|---|
 | "The server sent an unexpected reply" | Step 5: the deployment must be **Execute as: Me** and **Who has access: Anyone**. |
 | "The server is not set up yet" | Run `setup` (step 4). |
-| "Card reading is not set up" or "API key is not valid" | Check `GEMINI_API_KEY` in Script Properties (step 3). The photo is kept, so type the details or retry later. |
+| "Card reading is not set up" or "API key is not valid" | Paste the key again in the app under **Settings → Card reading (Gemini key)**. The photo is kept, so type the details or retry later. |
 | "Card reading limit reached" | Free tier limit. Wait a minute, or add billing in AI Studio. |
 | Sheet row saved but no Google Contact | The **Sync Note** column says why. In the app: ⚙ Settings → **Retry failed contacts** (admin). Or in Apps Script, run `retryFailedContacts`. |
 | A card is stuck on a phone | Open the **Sync queue** (tap the sync badge at the top). Tap **Retry**. Nothing is deleted unless you tap **Delete**. |
